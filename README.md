@@ -6,7 +6,7 @@ Analytics turns the readings into 5-minute safety summaries, which are stored in
 live dashboard and archived in Azure Blob Storage.
 
 **Live dashboard:** https://rideau-dashboard-069ig.azurewebsites.net
-**Video demonstration:** VIDEO_LINK_HERE
+**Video demonstration:** https://youtu.be/l5lTRVGBtRQ
 
 ---
 
@@ -228,7 +228,7 @@ Repository: [rideau-canal-dashboard](https://github.com/AbdullahAl-Hajjar/rideau
 
 ## 6. Video demonstration
 
-VIDEO_LINK_HERE
+https://youtu.be/l5lTRVGBtRQ
 
 ## 7. Setup instructions
 
