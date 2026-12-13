@@ -276,7 +276,63 @@ az cosmosdb sql container create -g $RG -a rideau-cosmos-069igbe -d RideauCanalD
 
 ## 8. Results and analysis
 
-RESULTS_HERE
+The results below come from one continuous run of all three sensors: 36 windows (12 per location),
+windows ending 03:10 to 04:05 UTC on 13 December 2026 (22:10 to 23:05 Ottawa time).
+
+### 8.1 Screenshots
+
+| | |
+|---|---|
+| **IoT Hub: the three registered devices** ![](screenshots/01-iot-hub-devices.png) | **IoT Hub: message usage** ![](screenshots/02-iot-hub-metrics.png) |
+| **Stream Analytics query (with live input preview)** ![](screenshots/03-stream-analytics-query.png) | **Stream Analytics job: Running, no errors** ![](screenshots/04-stream-analytics-running.png) |
+| **Cosmos DB: one document per location per window** ![](screenshots/05-cosmos-db-data.png) | **Blob Storage: `aggregations/2026/12/13/03/`** ![](screenshots/06-blob-storage-files.png) |
+| **Dashboard running locally** ![](screenshots/07-dashboard-local.png) | **Dashboard on Azure App Service** ![](screenshots/08-dashboard-azure.png) |
+
+### 8.2 Are the aggregations correct?
+
+I logged every reading the simulator sent and recomputed each window independently (count,
+average/min/max ice, average surface temperature, status and document `id`), then compared the result
+with the Cosmos DB document Stream Analytics wrote.
+
+* **All 36 windows matched exactly.**
+* All `id` values follow `{location}-{windowEnd}`, so a reprocessed window overwrites its document
+  instead of duplicating it.
+* **Readings per window:**
+  * 30 readings (the expected 5 min ÷ 10 s): 30 of the 36 windows.
+  * 17 readings: the first window of each sensor, which started mid-window.
+  * 29 readings: one window per sensor before the scheduling fix (challenge 4). Every window after the
+    fix has 30.
+
+### 8.3 Safety status by location
+
+| Location | Avg ice (range of 5-min averages) | Avg surface temp (range) | Safe | Caution | Unsafe | Status changes |
+|---|---|---|---|---|---|---|
+| Dow's Lake | 33.0 cm (32.5 to 33.4) | −6.2 °C (−7.2 to −5.5) | 12 | 0 | 0 | 0 |
+| Fifth Avenue | 29.1 cm (28.5 to 29.8) | −2.1 °C (−2.7 to −1.2) | 0 | 12 | 0 | 0 |
+| NAC | 25.6 cm (25.2 to 26.0) | 0.0 °C (−0.8 to 0.7) | 0 | 6 | 6 | 5 |
+
+* **Dow's Lake** is comfortably Safe: thick ice and a cold surface.
+* **Fifth Avenue** stays Caution. Its surface temperature crosses −2 °C, but its ice never averages
+  30 cm, so it can't reach Safe.
+* **NAC** has enough ice for Caution, but its surface hovers around 0 °C. It flipped between Caution
+  and Unsafe 5 times in the hour, which is exactly the location that needs attention. The dashboard's
+  overall status follows the worst location, so it showed Unsafe whenever NAC did.
+
+### 8.4 Performance
+
+| Measure | Result |
+|---|---|
+| Delay from window end to the document in Cosmos DB (`_ts − windowEnd`) | 12 to 16 s (median 13 s) |
+| Dashboard `/api/latest` query (3 single-partition `TOP 1` queries) | 3.2 RU |
+| Dashboard `/api/history` query (last 60 minutes, all locations) | 3.3 RU |
+| Blob archive vs Cosmos DB | 36 JSON lines in 2 hourly files = 36 documents |
+| Stream Analytics resource utilization | about 25% of 1/3 streaming unit |
+
+* **Where the delay comes from:** mostly the event-time watermark. With 10 s late-arrival tolerance,
+  Stream Analytics waits for that before closing a window. The Belgium Central write adds little.
+* **Cost of a refresh:** about 6.5 RU for both queries together. At one refresh every 30 s, a
+  serverless account costs cents per month per open dashboard.
+* **Cold path:** the archive is complete. Every window in Cosmos DB is also in Blob Storage.
 
 ## 9. Challenges and solutions
 
@@ -284,7 +340,7 @@ RESULTS_HERE
 ("high demand in North Central US"). The Azure for Students subscription is limited to five regions,
 so I created the account in **Belgium Central**, which worked immediately, and kept everything else in
 North Central US. The trade-off is an extra transatlantic hop for the Stream Analytics writes and the
-dashboard reads. The measured end-to-end delay is still about 15 seconds after each window closes (see
+dashboard reads. The measured end-to-end delay is still only 12 to 16 seconds after each window closes (see
 section 8), and the dashboard's queries are single-partition. In production everything would be in one
 Canadian region.
 
@@ -316,7 +372,7 @@ span the full hour.
 **6. Event time vs arrival time.** Grouping by the time IoT Hub received a message would put a
 delayed reading in the wrong window. The query uses `TIMESTAMP BY [timestamp]` (the sensor's own clock),
 with 5 s out-of-order and 10 s late-arrival tolerance. The cost is that Stream Analytics waits for the
-watermark to pass before closing each window. That is the roughly 15-second delay after each window,
+watermark to pass before closing each window. That is most of the 12 to 16-second delay after each window,
 which is acceptable for a 5-minute summary.
 
 **7. Free-tier IoT Hub quota.** F1 allows 8,000 messages/day, and 3 sensors × 6 messages/min use that in
