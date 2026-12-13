@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.15"/>
+    </filter>
+    <style>
+      .box { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; filter: url(#shadow); }
+      .title { font-size: 19px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 14px; fill: #475569; }
+      .small { font-size: 13px; fill: #475569; }
+      .flow { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .label { font-size: 13.5px; fill: #1e293b; font-weight: 600; }
+      .labelbg { fill: #f8fafc; }
+      .group { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .grouptitle { font-size: 15px; font-weight: 700; fill: #1d4ed8; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="760" fill="#f8fafc"/>
+  <text x="40" y="48" font-size="27" font-weight="700" fill="#0f172a">Rideau Canal Skateway: Real-time Monitoring System</text>
+  <text x="40" y="76" font-size="15" fill="#475569">CST8916 Final Project · Abdullah Al-Hajjar · resource group cst8916-final-rg</text>
+
+  <!-- Sensors -->
+  <rect x="40" y="130" width="250" height="330" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="60" y="160" class="grouptitle" fill="#047857" style="fill:#047857">Simulated IoT sensors (Python)</text>
+  <g>
+    <rect x="60" y="180" width="210" height="72" rx="10" class="box"/>
+    <text x="78" y="210" class="title">Dow's Lake</text>
+    <text x="78" y="234" class="small">sensor-dows-lake</text>
+    <rect x="60" y="268" width="210" height="72" rx="10" class="box"/>
+    <text x="78" y="298" class="title">Fifth Avenue</text>
+    <text x="78" y="322" class="small">sensor-fifth-avenue</text>
+    <rect x="60" y="356" width="210" height="72" rx="10" class="box"/>
+    <text x="78" y="386" class="title">NAC</text>
+    <text x="78" y="410" class="small">sensor-nac</text>
+  </g>
+  <text x="60" y="488" class="small">Every 10 s per sensor: ice thickness,</text>
+  <text x="60" y="507" class="small">surface temp, snow, air temp + timestamp</text>
+
+  <!-- Azure group -->
+  <rect x="340" y="110" width="1020" height="600" rx="18" class="group"/>
+  <text x="362" y="140" class="grouptitle">Microsoft Azure</text>
+
+  <!-- IoT Hub -->
+  <rect x="380" y="240" width="220" height="110" rx="12" class="box"/>
+  <text x="400" y="276" class="title">Azure IoT Hub</text>
+  <text x="400" y="302" class="sub">rideau-hub-069ig (F1)</text>
+  <text x="400" y="324" class="small">3 devices · device SAS keys</text>
+  <text x="400" y="342" class="small">North Central US</text>
+
+  <!-- ASA -->
+  <rect x="680" y="220" width="270" height="150" rx="12" class="box"/>
+  <text x="700" y="256" class="title">Azure Stream Analytics</text>
+  <text x="700" y="282" class="sub">rideau-asa-069ig</text>
+  <text x="700" y="306" class="small">TumblingWindow(minute, 5)</text>
+  <text x="700" y="326" class="small">avg/min/max ice &amp; surface, max snow,</text>
+  <text x="700" y="346" class="small">avg air, count, safetyStatus</text>
+  <text x="700" y="364" class="small">managed identity to both outputs</text>
+
+  <!-- Cosmos -->
+  <rect x="1040" y="150" width="290" height="140" rx="12" class="box"/>
+  <text x="1060" y="186" class="title">Azure Cosmos DB (NoSQL)</text>
+  <text x="1060" y="212" class="sub">RideauCanalDB / SensorAggregations</text>
+  <text x="1060" y="236" class="small">partition key /location</text>
+  <text x="1060" y="256" class="small">id = {location}-{timestamp}</text>
+  <text x="1060" y="276" class="small">serverless · Belgium Central</text>
+
+  <!-- Blob -->
+  <rect x="1040" y="330" width="290" height="130" rx="12" class="box"/>
+  <text x="1060" y="366" class="title">Azure Blob Storage</text>
+  <text x="1060" y="392" class="sub">container historical-data</text>
+  <text x="1060" y="416" class="small">aggregations/{date}/{time}</text>
+  <text x="1060" y="436" class="small">line-separated JSON archive</text>
+
+  <!-- App Service -->
+  <rect x="1040" y="530" width="290" height="140" rx="12" class="box"/>
+  <text x="1060" y="566" class="title">Azure App Service</text>
+  <text x="1060" y="592" class="sub">rideau-dashboard-069ig (F1, Node 24)</text>
+  <text x="1060" y="616" class="small">Express API + Chart.js dashboard</text>
+  <text x="1060" y="636" class="small">managed identity → Data Reader</text>
+  <text x="1060" y="656" class="small">auto-refresh every 30 s</text>
+
+  <!-- Users -->
+  <rect x="680" y="555" width="270" height="90" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="700" y="591" class="title">NCC staff / public</text>
+  <text x="700" y="617" class="small">web browser · HTTPS</text>
+
+  <!-- Flows -->
+  <path d="M270 216 C 320 216, 330 280, 380 285" class="flow"/>
+  <path d="M270 304 L 380 300" class="flow"/>
+  <path d="M270 392 C 320 392, 330 320, 380 315" class="flow"/>
+  <rect x="282" y="352" width="92" height="22" rx="4" class="labelbg"/>
+  <text x="287" y="368" class="label">MQTT/TLS</text>
+
+  <path d="M600 295 L 680 295" class="flow"/>
+  <rect x="604" y="262" width="72" height="22" rx="4" class="labelbg"/>
+  <text x="611" y="278" class="label">AMQP</text>
+
+  <path d="M950 260 C 1000 250, 1000 225, 1040 222" class="flow"/>
+  <rect x="955" y="206" width="70" height="22" rx="4" class="labelbg"/>
+  <text x="962" y="222" class="label">hot path</text>
+  <path d="M950 330 C 1000 340, 1000 390, 1040 395" class="flow"/>
+  <rect x="953" y="380" width="76" height="22" rx="4" class="labelbg"/>
+  <text x="958" y="396" class="label">cold path</text>
+
+  <path d="M1330 230 C 1385 250, 1385 560, 1336 590" class="flow"/>
+  <rect x="1280" y="482" width="106" height="22" rx="4" class="labelbg"/>
+  <text x="1286" y="498" class="label">SQL queries</text>
+
+  <path d="M1040 600 L 950 600" class="flow"/>
+  <rect x="956" y="570" width="80" height="22" rx="4" class="labelbg"/>
+  <text x="962" y="586" class="label">JSON API</text>
+
+  <!-- Footer notes -->
+  <text x="40" y="742" class="small">Secrets: device connection strings only in the simulator's local .env; the IoT Hub input key is stored inside the Stream Analytics job; Stream Analytics → Cosmos DB/Blob and App Service → Cosmos DB use managed identities (no keys).</text>
+</svg>
